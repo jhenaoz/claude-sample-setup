@@ -1,0 +1,52 @@
+{
+  "version": "1.0.0",
+  "description": "Vercel React Best Practices - Code Review Rules",
+  "categories": {
+    "async": {
+      "name": "Async Patterns",
+      "description": "Eliminate waterfalls and optimize async operations",
+      "priority": 1
+    },
+    "bundle": {
+      "name": "Bundle Size Optimization",
+      "description": "Reduce JavaScript bundle size",
+      "priority": 2
+    },
+    "client-data": {
+      "name": "Client Data Fetching",
+      "description": "Optimize client-side data fetching patterns",
+      "priority": 3
+    },
+    "rerender": {
+      "name": "Re-render Optimization",
+      "description": "Prevent unnecessary component re-renders",
+      "priority": 4
+    },
+    "rendering": {
+      "name": "Rendering Performance",
+      "description": "Optimize rendering and DOM operations",
+      "priority": 5
+    },
+    "javascript": {
+      "name": "JavaScript Performance",
+      "description": "General JS performance optimizations",
+      "priority": 6
+    },
+    "advanced": {
+      "name": "Advanced Patterns",
+      "description": "Advanced React patterns and techniques",
+      "priority": 7
+    },
+    "react-fundamentals": {
+      "name": "React Fundamentals",
+      "description": "Core React best practices",
+      "priority": 8
+    }
+  },
+  "severityLevels": {
+    "CRITICAL": "2-10× performance improvement or prevents bugs",
+    "HIGH": "Significant performance gain or best practice violation",
+    "MEDIUM": "Moderate improvement or code quality issue",
+    "LOW": "Minor optimization or style preference"
+  }
+}

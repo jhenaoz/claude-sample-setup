@@ -1,0 +1,35 @@
+diff --git a/apps/frontend/src/App.tsx b/apps/frontend/src/App.tsx
+index abc123..def456 100644
+--- a/apps/frontend/src/App.tsx
++++ b/apps/frontend/src/App.tsx
+@@ -10,7 +10,7 @@ function App() {
+   const [filter, setFilter] = useState<FilterStatus>('all');
+   const { todos, loading, createTodo, updateTodo, toggleTodo, deleteTodo } =
+-    useTodos();
++    useTodos(filter);
+
+   const filteredTodos = todos.filter((todo) => {
+     if (filter === 'all') return true;
+@@ -25,6 +25,10 @@ function App() {
+     >
+       <h1 className="mb-8 text-4xl font-bold text-gray-900 dark:text-white">
+         TODO App
++        <span className="text-sm text-gray-500">
++          {todos.length} total items
++        </span>
+       </h1>
++      <TodoForm onAdd={createTodo} />
+       <TodoList
+         todos={filteredTodos}
+diff --git a/apps/backend/src/main.ts b/apps/backend/src/main.ts
+index abc789..def012 100644
+--- a/apps/backend/src/main.ts
++++ b/apps/backend/src/main.ts
+@@ -5,6 +5,7 @@ async function bootstrap() {
+   const app = await NestFactory.create(AppModule);
+   app.enableCors();
+   app.useGlobalPipes(new ValidationPipe());
++  console.log('Server starting...');
+   await app.listen(3000);
+ }
+ bootstrap();
