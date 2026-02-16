@@ -25,11 +25,26 @@ export default function TodoItem({
 
   const handleSave = async () => {
     if (!editTitle.trim()) return;
+
+    // Violates async/promise-all: sequential awaits instead of Promise.all
+    await logUpdate('title', editTitle);
+    await logUpdate('description', editDescription);
+
     await onUpdate(todo.id, {
       title: editTitle.trim(),
       description: editDescription.trim() || undefined,
     });
     setIsEditing(false);
+  };
+
+  // Mock logging function
+  const logUpdate = async (field: string, value: string): Promise<void> => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        console.log(`Updating ${field}:`, value);
+        resolve();
+      }, 50);
+    });
   };
 
   const handleCancel = () => {
@@ -72,7 +87,7 @@ export default function TodoItem({
                          dark:border-gray-600 dark:bg-gray-800 dark:text-white"
               data-testid="todo-edit-description"
             />
-            <div className="flex gap-2">
+            <div className="flex gap-2" style={{ marginTop: '10px' }}>
               <button
                 onClick={handleSave}
                 className="rounded bg-green-600 px-3 py-1 text-sm text-white
