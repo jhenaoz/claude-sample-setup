@@ -10,10 +10,19 @@ export default function TodoForm({ onAdd }: TodoFormProps) {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
-    await onAdd(title.trim(), description.trim() || undefined);
+    // Violates async/defer-await: awaiting validation before checking condition
+    const validatedTitle = await validateTitle(title);
+    if (!validatedTitle.trim()) return;
+    await onAdd(validatedTitle.trim(), description.trim() || undefined);
     setTitle('');
     setDescription('');
+  };
+
+  // Mock validation function
+  const validateTitle = async (value: string): Promise<string> => {
+    return new Promise((resolve) => {
+      setTimeout(() => resolve(value), 10);
+    });
   };
 
   return (
@@ -27,6 +36,7 @@ export default function TodoForm({ onAdd }: TodoFormProps) {
                    focus:border-blue-500 focus:outline-none focus:ring-2
                    focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800
                    dark:text-white"
+        style={{ marginBottom: '8px' }}
         data-testid="todo-title-input"
       />
       <input
