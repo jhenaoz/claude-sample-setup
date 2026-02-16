@@ -89,9 +89,26 @@ npm run format:check     # Prettier check
 - In-memory storage (Map) — data resets on server restart
 - Vite proxy: `/todos` → backend, so frontend uses relative URLs
 
+## Automated Code Review
+
+This project includes an automated Code Review Agent powered by Claude that reviews React code in pull requests.
+
+**How it works**:
+- ✅ Runs automatically when a PR is opened (GitHub Actions)
+- ✅ Reviews React files in `apps/frontend/` against Vercel best practices
+- ✅ Posts inline comments on specific lines + summary comment
+- ✅ Deterministic (same code = same output)
+- ✅ Deduplicates comments (won't re-comment on same issues)
+
+**Rules location**: `.claude/rules/` (12 rules across 8 categories)
+**Documentation**: See `adw/README.md` for setup and usage
+
+**Team members**: To add or modify rules, see `.claude/rules/README.md`
+
 ## Detailed Context (`.claude/docs/`)
 For deeper architecture details, read these files as needed:
 - `.claude/docs/backend.md` — Entity shapes, service methods, API details, patterns
 - `.claude/docs/frontend.md` — Component props, useTodos hook API, types, styling
 - `.claude/docs/testing.md` — Unit test patterns, E2E scenarios, all data-testid selectors
 - `.claude/docs/config.md` — Root configs, monorepo setup, TSConfig, ESLint, Prettier
+- `.claude/rules/` — Code review rules (Vercel React best practices)

@@ -1,0 +1,218 @@
+[
+  {
+    "id": "async-promise-all",
+    "title": "Use Promise.all for Parallel Operations",
+    "severity": "CRITICAL",
+    "category": "async",
+    "impact": "Eliminates request waterfalls, 2-10x performance improvement",
+    "tags": [
+      "async",
+      "performance",
+      "parallel"
+    ],
+    "description": "When multiple async operations don't depend on each other, use `Promise.all()` to run them in parallel instead of sequentially awaiting each one.",
+    "incorrectExample": "async function loadData() {\n  const user = await fetchUser();\n  const posts = await fetchPosts();  // Waterfall! Waits for user first\n  const comments = await fetchComments();  // Waterfall! Waits for posts\n\n  return { user, posts, comments };\n}",
+    "correctExample": "async function loadData() {\n  const [user, posts, comments] = await Promise.all([\n    fetchUser(),\n    fetchPosts(),\n    fetchComments(),\n  ]);\n\n  return { user, posts, comments };\n}",
+    "relatedRules": [
+      "async-defer-await"
+    ]
+  },
+  {
+    "id": "rendering-key-prop",
+    "title": "Use Stable Keys for Lists",
+    "severity": "HIGH",
+    "category": "rendering",
+    "impact": "Prevents incorrect rendering and performance issues",
+    "tags": [
+      "key",
+      "lists",
+      "correctness"
+    ],
+    "description": "Always use stable, unique keys when rendering lists. Never use array indices as keys when the list can be reordered, filtered, or have items added/removed.",
+    "incorrectExample": "function TodoList({ todos }) {\n  return (\n    <ul>\n      {todos.map((todo, index) => (\n        // BAD: Index as key causes bugs when list changes\n        <TodoItem key={index} todo={todo} />\n      ))}\n    </ul>\n  );\n}",
+    "correctExample": "function TodoList({ todos }) {\n  return (\n    <ul>\n      {todos.map((todo) => (\n        // GOOD: Stable unique identifier\n        <TodoItem key={todo.id} todo={todo} />\n      ))}\n    </ul>\n  );\n}",
+    "relatedRules": [
+      "react-fundamentals-controlled-components"
+    ]
+  },
+  {
+    "id": "react-fundamentals-controlled-components",
+    "title": "Use Controlled Components for Forms",
+    "severity": "HIGH",
+    "category": "react-fundamentals",
+    "impact": "Ensures predictable form behavior and validation",
+    "tags": [
+      "forms",
+      "state",
+      "controlled"
+    ],
+    "description": "For form inputs, use controlled components (value + onChange) instead of uncontrolled components (defaultValue + refs). This gives you full control over form state and enables validation.",
+    "incorrectExample": "function LoginForm() {\n  const emailRef = useRef();\n\n  const handleSubmit = (e) => {\n    e.preventDefault();\n    // Harder to validate, no real-time feedback\n    const email = emailRef.current.value;\n    login(email);\n  };\n\n  return (\n    <form onSubmit={handleSubmit}>\n      <input ref={emailRef} defaultValue=\"\" />\n      <button type=\"submit\">Submit</button>\n    </form>\n  );\n}",
+    "correctExample": "function LoginForm() {\n  const [email, setEmail] = useState('');\n  const [error, setError] = useState('');\n\n  const handleSubmit = (e) => {\n    e.preventDefault();\n    if (!isValidEmail(email)) {\n      setError('Invalid email');\n      return;\n    }\n    login(email);\n  };\n\n  return (\n    <form onSubmit={handleSubmit}>\n      <input\n        value={email}\n        onChange={(e) => setEmail(e.target.value)}\n      />\n      {error && <span>{error}</span>}\n      <button type=\"submit\">Submit</button>\n    </form>\n  );\n}",
+    "relatedRules": [
+      "rendering-key-prop"
+    ]
+  },
+  {
+    "id": "client-data-useeffect-waterfalls",
+    "title": "Avoid useEffect Waterfalls",
+    "severity": "HIGH",
+    "category": "client-data",
+    "impact": "Prevents sequential data fetching delays",
+    "tags": [
+      "useEffect",
+      "data-fetching",
+      "performance"
+    ],
+    "description": "Don't chain useEffect hooks for data fetching. This creates waterfalls where one fetch waits for another to complete, multiplying loading times.",
+    "incorrectExample": "function UserProfile({ userId }) {\n  const [user, setUser] = useState(null);\n  const [posts, setPosts] = useState([]);\n\n  useEffect(() => {\n    fetchUser(userId).then(setUser);\n  }, [userId]);\n\n  useEffect(() => {\n    if (user) {\n      fetchPosts(user.id).then(setPosts);  // Waterfall!\n    }\n  }, [user]);\n\n  // ...\n}",
+    "correctExample": "function UserProfile({ userId }) {\n  const [user, setUser] = useState(null);\n  const [posts, setPosts] = useState([]);\n\n  useEffect(() => {\n    Promise.all([\n      fetchUser(userId),\n      fetchPosts(userId),\n    ]).then(([userData, postsData]) => {\n      setUser(userData);\n      setPosts(postsData);\n    });\n  }, [userId]);\n\n  // Or use a data fetching library like SWR/React Query\n}",
+    "relatedRules": [
+      "async-promise-all"
+    ]
+  },
+  {
+    "id": "bundle-dynamic-imports",
+    "title": "Use Dynamic Imports for Code Splitting",
+    "severity": "HIGH",
+    "category": "bundle",
+    "impact": "Reduces initial bundle size by 20-50%",
+    "tags": [
+      "bundle",
+      "lazy-loading",
+      "performance"
+    ],
+    "description": "Use dynamic `import()` for large dependencies or routes that aren't needed immediately. This enables code splitting and reduces the initial bundle size.",
+    "incorrectExample": "import HeavyChart from 'heavy-chart-library';\n\nfunction Dashboard() {\n  return (\n    <div>\n      <HeavyChart data={data} />\n    </div>\n  );\n}",
+    "correctExample": "import { lazy, Suspense } from 'react';\n\nconst HeavyChart = lazy(() => import('heavy-chart-library'));\n\nfunction Dashboard() {\n  return (\n    <div>\n      <Suspense fallback={<div>Loading chart...</div>}>\n        <HeavyChart data={data} />\n      </Suspense>\n    </div>\n  );\n}",
+    "relatedRules": [
+      "bundle-tree-shaking"
+    ]
+  },
+  {
+    "id": "async-defer-await",
+    "title": "Defer Await Until Needed",
+    "severity": "HIGH",
+    "category": "async",
+    "impact": "Avoids blocking unused code paths",
+    "tags": [
+      "async",
+      "performance",
+      "conditional"
+    ],
+    "description": "Move `await` operations into the branches where they're actually used. This prevents blocking execution when the awaited value isn't needed in all code paths.",
+    "incorrectExample": "async function handleAction(action: string) {\n  const data = await fetchData();  // Blocks even if not needed\n\n  if (action === 'skip') {\n    return;\n  }\n\n  processData(data);\n}",
+    "correctExample": "async function handleAction(action: string) {\n  if (action === 'skip') {\n    return;\n  }\n\n  const data = await fetchData();  // Only blocks when needed\n  processData(data);\n}",
+    "relatedRules": [
+      "async-promise-all"
+    ]
+  },
+  {
+    "id": "advanced-error-boundaries",
+    "title": "Wrap Components with Error Boundaries",
+    "severity": "HIGH",
+    "category": "advanced",
+    "impact": "Prevents entire app crashes from component errors",
+    "tags": [
+      "error-handling",
+      "resilience",
+      "boundaries"
+    ],
+    "description": "Use Error Boundaries to catch React errors in component trees and display fallback UI instead of crashing the entire application.",
+    "incorrectExample": "function App() {\n  return (\n    <div>\n      {/* If UserProfile crashes, entire app crashes */}\n      <UserProfile userId={userId} />\n      <Dashboard />\n    </div>\n  );\n}",
+    "correctExample": "function App() {\n  return (\n    <div>\n      <ErrorBoundary fallback={<ProfileError />}>\n        <UserProfile userId={userId} />\n      </ErrorBoundary>\n\n      <ErrorBoundary fallback={<DashboardError />}>\n        <Dashboard />\n      </ErrorBoundary>\n    </div>\n  );\n}\n\nclass ErrorBoundary extends React.Component {\n  state = { hasError: false };\n\n  static getDerivedStateFromError(error) {\n    return { hasError: true };\n  }\n\n  componentDidCatch(error, errorInfo) {\n    console.error('Error caught:', error, errorInfo);\n  }\n\n  render() {\n    if (this.state.hasError) {\n      return this.props.fallback;\n    }\n    return this.props.children;\n  }\n}",
+    "relatedRules": [
+      "advanced-suspense-boundaries"
+    ]
+  },
+  {
+    "id": "rerender-usememo-expensive",
+    "title": "Memoize Expensive Calculations",
+    "severity": "MEDIUM",
+    "category": "rerender",
+    "impact": "Prevents redundant expensive computations",
+    "tags": [
+      "useMemo",
+      "performance",
+      "memoization"
+    ],
+    "description": "Use `useMemo` to cache the results of expensive calculations that don't need to run on every render. This prevents unnecessary CPU work during re-renders.",
+    "incorrectExample": "function DataTable({ items }) {\n  // This sorts on EVERY render, even if items haven't changed\n  const sortedItems = items.sort((a, b) => a.value - b.value);\n\n  return <div>{sortedItems.map(item => <Row key={item.id} item={item} />)}</div>;\n}",
+    "correctExample": "function DataTable({ items }) {\n  // Only re-sorts when items change\n  const sortedItems = useMemo(\n    () => items.sort((a, b) => a.value - b.value),\n    [items]\n  );\n\n  return <div>{sortedItems.map(item => <Row key={item.id} item={item} />)}</div>;\n}",
+    "relatedRules": [
+      "rerender-usecallback-props"
+    ]
+  },
+  {
+    "id": "rerender-usecallback-props",
+    "title": "Wrap Callbacks Passed as Props",
+    "severity": "MEDIUM",
+    "category": "rerender",
+    "impact": "Prevents unnecessary child re-renders",
+    "tags": [
+      "useCallback",
+      "React.memo",
+      "performance"
+    ],
+    "description": "When passing callbacks as props to memoized components, wrap them in `useCallback` to maintain referential equality and prevent unnecessary child re-renders.",
+    "incorrectExample": "function Parent() {\n  const [count, setCount] = useState(0);\n\n  // New function reference on every render\n  const handleClick = () => {\n    console.log('clicked');\n  };\n\n  return <MemoizedChild onClick={handleClick} />;\n}\n\nconst MemoizedChild = React.memo(({ onClick }) => {\n  // Re-renders on every Parent render despite React.memo!\n  return <button onClick={onClick}>Click me</button>;\n});",
+    "correctExample": "function Parent() {\n  const [count, setCount] = useState(0);\n\n  // Stable function reference\n  const handleClick = useCallback(() => {\n    console.log('clicked');\n  }, []);\n\n  return <MemoizedChild onClick={handleClick} />;\n}\n\nconst MemoizedChild = React.memo(({ onClick }) => {\n  // Only re-renders when onClick actually changes\n  return <button onClick={onClick}>Click me</button>;\n});",
+    "relatedRules": [
+      "rerender-usememo-expensive"
+    ]
+  },
+  {
+    "id": "rendering-avoid-inline-objects",
+    "title": "Avoid Inline Objects in JSX",
+    "severity": "MEDIUM",
+    "category": "rendering",
+    "impact": "Prevents unnecessary re-renders and reconciliation",
+    "tags": [
+      "jsx",
+      "objects",
+      "performance"
+    ],
+    "description": "Don't create objects or arrays inline in JSX, especially as props. This creates new references on every render, breaking referential equality and causing unnecessary re-renders.",
+    "incorrectExample": "function Component() {\n  return (\n    <div>\n      {/* New object on every render */}\n      <Child style={{ color: 'red' }} />\n\n      {/* New array on every render */}\n      <List items={[1, 2, 3]} />\n    </div>\n  );\n}",
+    "correctExample": "const STYLE = { color: 'red' };\nconst ITEMS = [1, 2, 3];\n\nfunction Component() {\n  return (\n    <div>\n      {/* Stable reference */}\n      <Child style={STYLE} />\n      <List items={ITEMS} />\n    </div>\n  );\n}\n\n// Or for dynamic values:\nfunction Component({ color }) {\n  const style = useMemo(() => ({ color }), [color]);\n\n  return <Child style={style} />;\n}",
+    "relatedRules": [
+      "rerender-usecallback-props"
+    ]
+  },
+  {
+    "id": "react-fundamentals-prop-drilling",
+    "title": "Avoid Deep Prop Drilling",
+    "severity": "MEDIUM",
+    "category": "react-fundamentals",
+    "impact": "Improves maintainability and reduces coupling",
+    "tags": [
+      "props",
+      "context",
+      "architecture"
+    ],
+    "description": "When passing props through multiple layers of components (3+ levels), consider using Context API, composition, or state management libraries instead of prop drilling.",
+    "incorrectExample": "function App() {\n  const [user, setUser] = useState(null);\n  return <Layout user={user} />;\n}\n\nfunction Layout({ user }) {\n  return <Sidebar user={user} />;\n}\n\nfunction Sidebar({ user }) {\n  return <UserMenu user={user} />;\n}\n\nfunction UserMenu({ user }) {\n  return <UserAvatar user={user} />;\n}\n\nfunction UserAvatar({ user }) {\n  // Finally used here! (4 levels deep)\n  return <img src={user.avatar} />;\n}",
+    "correctExample": "const UserContext = createContext(null);\n\nfunction App() {\n  const [user, setUser] = useState(null);\n\n  return (\n    <UserContext.Provider value={user}>\n      <Layout />\n    </UserContext.Provider>\n  );\n}\n\nfunction UserAvatar() {\n  // Direct access without drilling\n  const user = useContext(UserContext);\n  return <img src={user.avatar} />;\n}",
+    "relatedRules": [
+      "advanced-error-boundaries"
+    ]
+  },
+  {
+    "id": "javascript-heavy-computations",
+    "title": "Move Heavy Computations to Web Workers",
+    "severity": "MEDIUM",
+    "category": "javascript",
+    "impact": "Prevents blocking the main thread",
+    "tags": [
+      "web-workers",
+      "performance",
+      "threading"
+    ],
+    "description": "For CPU-intensive operations (large array processing, complex calculations, data transformations), use Web Workers to avoid blocking the main thread and keeping the UI responsive.",
+    "incorrectExample": "function DataProcessor({ data }) {\n  const [processed, setProcessed] = useState(null);\n\n  useEffect(() => {\n    // Blocks main thread for large datasets\n    const result = data.map(item => {\n      // Complex computation\n      return expensiveTransform(item);\n    });\n    setProcessed(result);\n  }, [data]);\n\n  return <div>{/* UI freezes during processing */}</div>;\n}",
+    "correctExample": "function DataProcessor({ data }) {\n  const [processed, setProcessed] = useState(null);\n\n  useEffect(() => {\n    const worker = new Worker('/data-processor-worker.js');\n\n    worker.postMessage(data);\n\n    worker.onmessage = (e) => {\n      setProcessed(e.data);\n      worker.terminate();\n    };\n\n    return () => worker.terminate();\n  }, [data]);\n\n  return <div>{/* UI remains responsive */}</div>;\n}",
+    "relatedRules": [
+      "rerender-usememo-expensive"
+    ]
+  }
+]
